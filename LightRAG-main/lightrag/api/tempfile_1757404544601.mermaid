@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant API
+    participant Service
+    participant VectorEngine
+    participant GraphEngine
+    participant VectorStorage
+    participant GraphStorage
+    
+    API->>Service: /api/retrieval 请求
+    Service->>Service: 解析查询模式
+    
+    alt 混合检索
+        Service->>VectorEngine: 向量检索请求
+        VectorEngine->>VectorStorage: FAISS搜索
+        VectorEngine-->>Service: 初步结果
+        
+        Service->>GraphEngine: 图检索请求
+        GraphEngine->>GraphStorage: Cypher查询
+        GraphEngine-->>Service: 图关系结果
+        
+        Service->>Service: 结果融合排序
+    end
+    
+    Service-->>API: 返回最终结果
